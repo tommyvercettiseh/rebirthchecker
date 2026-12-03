@@ -20,7 +20,7 @@ except ImportError:
     pystray = None
 
 APP_NAME = "Rebirth Checker"
-APP_VERSION = "0.3.0"
+APP_VERSION = (Path(__file__).resolve().parent / "VERSION").read_text(encoding="utf-8").strip()
 DEFAULT_MAPS = ["Rebirth Island", "Fortune's Keep", "Haven's Hollow"]
 DEFAULT_DURATION = 600
 REBIRTH_NAME = "Rebirth Island"
@@ -676,3 +676,4 @@ if __name__ == "__main__":
     except Exception:
         logging.exception("Onverwachte fout")
         raise
+

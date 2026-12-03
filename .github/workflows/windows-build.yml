@@ -21,9 +21,10 @@ jobs:
       - name: Run tests
         run: pytest -q
       - name: Build EXE
-        run: pyinstaller --noconfirm --clean --onefile --windowed --name RebirthChecker app.py
+        run: pyinstaller --noconfirm --clean --onefile --windowed --name RebirthChecker --add-data "VERSION;." app.py
       - name: Upload EXE
         uses: actions/upload-artifact@v4
         with:
           name: RebirthChecker-Windows
           path: dist/RebirthChecker.exe
+
