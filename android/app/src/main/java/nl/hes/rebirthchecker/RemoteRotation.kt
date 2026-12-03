@@ -10,9 +10,12 @@ object RemoteRotation {
     fun parse(text: String): Configuration {
         require(text.length <= 16384) { "Rotatiebestand is te groot" }
         val json = JSONObject(text)
-        require(json.getInt("schemaVersion") == 1) { "Onbekend rotatieformaat" }
-        val version = json.getInt("configVersion")
-        val duration = json.getLong("durationSeconds")
+        require(json.get("schemaVersion") == 1) { "Onbekend rotatieformaat" }
+        val rawVersion = json.get("configVersion")
+        val rawDuration = json.get("durationSeconds")
+        require(rawVersion is Int && rawDuration is Number && rawDuration.toDouble() == rawDuration.toLong().toDouble()) { "Versie en duur moeten gehele getallen zijn" }
+        val version = rawVersion
+        val duration = rawDuration.toLong()
         val values = json.getJSONArray("maps")
         require(version > 0 && duration in 60L..3600L && values.length() in 2..12) { "Ongeldige rotatie" }
         val maps = (0 until values.length()).map { values.getString(it).trim() }
