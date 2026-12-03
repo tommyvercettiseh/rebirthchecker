@@ -35,12 +35,13 @@ jobs:
         run: gradle :app:assembleDebug --stacktrace
 
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Rebirth-Checker-v0.5.3-status-icon.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk rebirth-debug-test.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Rebirth-Checker-v0.5.3-status-icon
-          path: Rebirth-Checker-v0.5.3-status-icon.apk
+          name: rebirth-debug-test-apk
+          path: rebirth-debug-test.apk
           if-no-files-found: error
           retention-days: 30
+

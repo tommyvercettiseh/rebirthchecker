@@ -11,7 +11,7 @@ data class RotationSnapshot(
 )
 
 object RotationState {
-    const val durationSeconds = 600L
+    fun durationSeconds(context: Context): Long = context.getSharedPreferences("rotation", Context.MODE_PRIVATE).getLong("duration_seconds", 600L).coerceIn(60L, 3600L)
 
     private const val PREFS = "rotation"
     private const val KEY_ANCHOR = "anchor_epoch_ms"
@@ -21,12 +21,13 @@ object RotationState {
 
     fun maps(context: Context): List<String> {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        return (0..2).map { i -> p.getString("map_name_$i", defaults[i]) ?: defaults[i] }
+        val count = p.getInt("map_count", 3).coerceIn(2, 12)
+        return (0 until count).map { i -> p.getString("map_name_$i", defaults.getOrElse(i) { "Map ${i + 1}" }) ?: "Map ${i + 1}" }
     }
 
     fun setMapName(context: Context, index: Int, name: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putString("map_name_$index", name.trim().ifEmpty { defaults[index] }).apply()
+            .edit().putString("map_name_$index", name.trim().ifEmpty { defaults.getOrElse(index) { "Map ${index + 1}" } }).apply()
     }
 
     fun setMapImageUri(context: Context, index: Int, uri: String?) {
@@ -39,13 +40,14 @@ object RotationState {
             .getString("map_image_$index", null)
 
     fun calibrate(context: Context, currentIndex: Int, remainingSeconds: Long) {
+        val durationSeconds = durationSeconds(context)
         val remaining = remainingSeconds.coerceIn(0L, durationSeconds)
         val elapsedInMap = durationSeconds - remaining
         val anchor = System.currentTimeMillis() - elapsedInMap * 1000L
 
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putLong(KEY_ANCHOR, anchor)
-            .putInt(KEY_INDEX, currentIndex.coerceIn(0, 2))
+            .putInt(KEY_INDEX, currentIndex.coerceIn(0, maps(context).lastIndex))
             .apply()
     }
 
@@ -54,20 +56,22 @@ object RotationState {
 
     fun snapshot(context: Context, now: Long = System.currentTimeMillis()): RotationSnapshot {
         val maps = maps(context)
+        val durationSeconds = durationSeconds(context)
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val anchor = p.getLong(KEY_ANCHOR, now)
         val anchorIndex = p.getInt(KEY_INDEX, 0)
         val elapsed = ((now - anchor) / 1000L).coerceAtLeast(0L)
         val completed = elapsed / durationSeconds
         val intoMap = elapsed % durationSeconds
-        val index = ((anchorIndex + completed) % 3).toInt()
+        val index = ((anchorIndex + completed) % maps.size).toInt()
 
         return RotationSnapshot(
             currentIndex = index,
             currentMap = maps[index],
-            nextMap = maps[(index + 1) % 3],
-            laterMap = maps[(index + 2) % 3],
+            nextMap = maps[(index + 1) % maps.size],
+            laterMap = maps[(index + 2) % maps.size],
             remainingSeconds = durationSeconds - intoMap
         )
     }
 }
+

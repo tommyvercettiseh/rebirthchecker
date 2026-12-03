@@ -1,7 +1,7 @@
 {
   "name": "Rebirth Checker",
   "slug": "rebirthchecker",
-  "version": "0.1.0",
+  "version": "0.6.0",
   "description": "Windows-widget voor Resurgence maprotaties met Rebirth-highlight en mobiele pushmeldingen.",
   "preview": "docs/previews/latest.png",
   "start_command": "Start Rebirth Checker.bat",
@@ -11,5 +11,11 @@
   "entrypoint": "app.py",
   "exe_build_command": "Build EXE.bat",
   "supports_system_tray": true,
-  "supports_mobile_push": true
+  "supports_mobile_push": true,
+  "schema_version": 1,
+  "runtime": {
+    "start_command": "Start Rebirth Checker.bat",
+    "port": 0
+  },
+  "deployment": {}
 }

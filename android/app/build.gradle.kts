@@ -3,6 +3,10 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val releaseVersion = rootProject.file("../VERSION").readText().trim()
+val versionParts = releaseVersion.split(".").map(String::toInt)
+val releaseCode = versionParts[0] * 1000000 + versionParts[1] * 1000 + versionParts[2]
+
 android {
     namespace = "nl.hes.rebirthchecker"
     compileSdk = 35
@@ -20,31 +24,15 @@ android {
         applicationId = "nl.hes.rebirthchecker"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "0.5.3"
+        versionCode = releaseCode
+        versionName = releaseVersion
     }
 
-    signingConfigs {
-        create("release") {
-            val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
-            if (!keystorePath.isNullOrBlank()) {
-                storeFile = file(keystorePath)
-                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
-                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
-            }
-        }
-    }
 
-    buildTypes {
-        getByName("release") {
-            isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
-        }
-    }
 }
 
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
 }
+
