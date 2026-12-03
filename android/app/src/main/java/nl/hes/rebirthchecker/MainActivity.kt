@@ -46,16 +46,42 @@ class MainActivity : Activity() {
         })
 
         root.addView(TextView(this).apply {
-            text = "Stel je 3 maps één keer in. Kies per map een eigen afbeelding. Daarna blijft de rotatie automatisch doorlopen via de telefoontijd."
+            text = "Stel je maps één keer in. Kies per map een eigen afbeelding. Daarna blijft de rotatie automatisch doorlopen via de telefoontijd."
             textSize = 15f
             setPadding(0, pad / 2, 0, pad)
         })
+
+        root.addView(Button(this).apply {
+            text = "ONLINE ROTATIE OPHALEN"
+            setOnClickListener {
+                isEnabled = false
+                Thread {
+                    try {
+                        val config = RemoteRotation.fetch()
+                        runOnUiThread {
+                            isEnabled = true
+                            if (isFinishing || isDestroyed) return@runOnUiThread
+                            android.app.AlertDialog.Builder(this@MainActivity)
+                                .setTitle("Rotatie bijwerken")
+                                .setMessage(config.maps.joinToString(" → ") + "\n${config.duration / 60} minuten per map. Kalibreer daarna opnieuw.")
+                                .setNegativeButton("Annuleren", null)
+                                .setPositiveButton("Toepassen") { _, _ ->
+                                    try { RemoteRotation.apply(this@MainActivity, config); buildUi(); RebirthWidgetProvider.updateAll(this@MainActivity) }
+                                    catch (error: Exception) { Toast.makeText(this@MainActivity, error.message, Toast.LENGTH_LONG).show() }
+                                }.show()
+                        }
+                    } catch (error: Exception) {
+                        runOnUiThread { isEnabled = true; Toast.makeText(this@MainActivity, "Ophalen mislukt. Je bestaande rotatie blijft bewaard.", Toast.LENGTH_LONG).show() }
+                    }
+                }.start()
+            }
+        }, LinearLayout.LayoutParams(-1, -2))
 
         val savedMaps = RotationState.maps(this)
         val fields = mutableListOf<EditText>()
         val statuses = mutableListOf<TextView>()
 
-        repeat(3) { i ->
+        repeat(savedMaps.size) { i ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(0, pad / 2, 0, pad / 2)
@@ -128,7 +154,7 @@ class MainActivity : Activity() {
         val minutes = EditText(this).apply {
             hint = "Minuten resterend"
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
-            setText("10")
+            setText((RotationState.durationSeconds(this@MainActivity) / 60).toString())
         }
         root.addView(minutes, LinearLayout.LayoutParams(-1, -2))
 
@@ -172,7 +198,7 @@ class MainActivity : Activity() {
                 val remaining = (
                     (minutes.text.toString().toLongOrNull() ?: 0L) * 60L +
                     (seconds.text.toString().toLongOrNull() ?: 0L)
-                ).coerceIn(0L, RotationState.durationSeconds)
+                ).coerceIn(0L, RotationState.durationSeconds(this@MainActivity))
 
                 RotationState.calibrate(
                     this@MainActivity,
@@ -268,7 +294,7 @@ class MainActivity : Activity() {
         if (resultCode != RESULT_OK) return
 
         val index = requestCode - imageRequestBase
-        if (index !in 0..2) return
+        if (index !in RotationState.maps(this).indices) return
 
         val uri = data?.data ?: return
         try {
@@ -282,3 +308,4 @@ class MainActivity : Activity() {
     }
 
 }
+

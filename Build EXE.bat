@@ -16,7 +16,7 @@ python -m pip install --upgrade pip >> logs\build.log 2>&1
 pip install -r requirements.txt pyinstaller >> logs\build.log 2>&1
 if errorlevel 1 goto :error
 
-pyinstaller --noconfirm --clean --onefile --windowed --name "RebirthChecker" app.py >> logs\build.log 2>&1
+pyinstaller --noconfirm --clean --onefile --windowed --name "RebirthChecker" --add-data "VERSION;." app.py >> logs\build.log 2>&1
 if errorlevel 1 goto :error
 
 echo.
@@ -29,3 +29,4 @@ exit /b 0
 echo Build mislukt. Bekijk logs\build.log.
 pause
 exit /b 1
+

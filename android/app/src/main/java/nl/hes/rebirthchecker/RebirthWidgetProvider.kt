@@ -69,7 +69,7 @@ class RebirthWidgetProvider : AppWidgetProvider() {
                 setFallbackImages(views)
             } else {
                 val s = RotationState.snapshot(context)
-                val safeRemaining = s.remainingSeconds.coerceIn(1L, RotationState.durationSeconds)
+                val safeRemaining = s.remainingSeconds.coerceIn(1L, RotationState.durationSeconds(context))
                 val base = SystemClock.elapsedRealtime() + safeRemaining * 1000L
 
                 views.setTextViewText(R.id.widget_map, s.currentMap.uppercase())
@@ -89,8 +89,8 @@ class RebirthWidgetProvider : AppWidgetProvider() {
                 }
 
                 val currentIndex = s.currentIndex
-                val nextIndex = (currentIndex + 1) % 3
-                val laterIndex = (currentIndex + 2) % 3
+                val nextIndex = (currentIndex + 1) % RotationState.maps(context).size
+                val laterIndex = (currentIndex + 2) % RotationState.maps(context).size
 
                 setMapImage(context, views, R.id.map_current_image, currentIndex)
                 setMapImage(context, views, R.id.map_next_image, nextIndex)
@@ -174,7 +174,7 @@ class RebirthWidgetProvider : AppWidgetProvider() {
             if (!RotationState.isCalibrated(context)) return
 
             val s = RotationState.snapshot(context)
-            val remainingMs = s.remainingSeconds.coerceIn(1L, RotationState.durationSeconds) * 1000L
+            val remainingMs = s.remainingSeconds.coerceIn(1L, RotationState.durationSeconds(context)) * 1000L
             val trigger = System.currentTimeMillis() + remainingMs + 250L
             val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             val pi = PendingIntent.getBroadcast(
@@ -200,3 +200,4 @@ class RebirthWidgetProvider : AppWidgetProvider() {
         }
     }
 }
+

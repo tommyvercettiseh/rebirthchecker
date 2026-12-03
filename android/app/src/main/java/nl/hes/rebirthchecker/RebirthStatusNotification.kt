@@ -55,7 +55,7 @@ object RebirthStatusNotification {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val safeRemaining = remainingSeconds.coerceIn(1L, RotationState.durationSeconds)
+        val safeRemaining = remainingSeconds.coerceIn(1L, RotationState.durationSeconds(context))
         val endsAt = System.currentTimeMillis() + safeRemaining * 1000L
 
         val builder = Notification.Builder(context, CHANNEL_ID)
@@ -78,3 +78,4 @@ object RebirthStatusNotification {
         manager.notify(NOTIFICATION_ID, builder.build())
     }
 }
+
